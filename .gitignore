@@ -3,3 +3,4 @@ __pycache__/
 .DS_Store
 audio_out/
 .idea/
+figures/

@@ -1,0 +1,74 @@
+# Discrete-Time Filtering of Noisy Signals
+
+**Team DTFNS:** Alexander Wrye, David Holland, Grant Diefenderfer
+ECE 2700 Signals and Systems, University of Virginia
+
+We model, simulate and animate discrete-time LTI filters applied to a noisy signal, and compare an **N-point moving average** with a **windowed-sinc low-pass filter** using convolution and frequency-response (DTFT) analysis.
+
+## The problem
+
+The input is a clean signal plus unwanted out-of-band noise:
+
+$$x[n] = s[n] + d[n]$$
+
+- $s[n]$: a 440 Hz tone (the signal we want to keep)
+- $d[n]$: a 2500 Hz interfering tone plus white noise
+- Sample rate $f_s = 8000$ Hz; filter cutoff $f_c = 1000$ Hz, so $\omega_c = \pi/4$
+
+Each filter output is computed by convolution, $y[n] = (x * h)[n]$, and analyzed with the DTFT, $H(e^{j\omega}) = \sum_n h[n]\,e^{-j\omega n}$.
+
+## Filters
+
+**Moving average:**
+
+$$h[n] = \frac{1}{N}, \quad 0 \le n \le N-1$$
+
+**Windowed sinc** (length $2M+1$, Hann window $w[n]$):
+
+$$h[n] = \frac{\sin\big(\omega_c (n-M)\big)}{\pi (n-M)}\, w[n], \qquad h[M] = \frac{\omega_c}{\pi}$$
+
+## Files
+
+| File | What it does |
+|---|---|
+| `filters.py` | Shared filter functions: moving average, windowed sinc, DTFT, convolution |
+| `filter_animation.py` | Static magnitude/phase plot and the synchronized animation (time domain, spectra, filter-length sweep) |
+| `report_figures.py` | Saves report figures to `figures/` and prints an attenuation table |
+| `test_convolution.py` | Checks convolution and the DTFT against hand-worked examples |
+| `audio_test.py` | Writes clean, noisy and filtered signals to `.wav` files in `audio_out/` and plays them (macOS) |
+| `requirements.txt` | Python packages needed |
+
+## Setup
+
+Requires Python 3.
+
+```bash
+git clone <repo-url>
+cd Signals_project
+python3 -m venv .venv
+source .venv/bin/activate        # Windows: .venv\Scripts\activate
+pip install -r requirements.txt
+```
+
+## Running
+
+```bash
+python filter_animation.py       # frequency-response plot + animation
+python report_figures.py         # saves figures/fig1–fig3 PNGs
+python test_convolution.py       # should print 9/9 checks passed
+python audio_test.py             # writes and plays .wav files
+python audio_test.py --no-play   # write .wav files only
+```
+
+## Report figures
+
+- `fig1_cutoff_sweep.png`: windowed-sinc response at $f_c$ = 600, 1000, 1500 and 2000 Hz
+- `fig2_attenuation_vs_len.png`: gain at 440 Hz and attenuation at 2500 Hz vs filter length (equal lengths for both filters)
+- `fig3_boundary_effects.png`: edge distortion from finite-length convolution
+
+## Key results
+
+- The **windowed sinc** reaches a passband gain of about 1.0 by about 25 taps, and its stopband attenuation at 2500 Hz goes below −100 dB as the length grows.
+- The **moving average** removes high frequencies, but its stopband levels off near −40 dB, and its gain at 440 Hz falls toward 0 once $N > f_s/440 \approx 18$, because its first null at $f_s/N$ moves below the signal frequency.
+- Audio test SNR against the clean signal: noisy input 1.6 dB, moving average 4.6 dB, windowed sinc 19.7 dB.
+- Convolution with `mode="same"` distorts the first and last $M$ output samples, because the filter extends past the ends of the signal.

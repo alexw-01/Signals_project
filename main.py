@@ -2,6 +2,8 @@ import numpy as np
 import matplotlib.pyplot as plt
 from matplotlib.animation import FuncAnimation
 
+from filters import dtft, filter_signal, moving_average_ir, windowed_sinc_ir
+
 fs = 8000.0
 duration = 0.25
 t = np.arange(0.0, duration, 1.0 / fs)
@@ -23,29 +25,6 @@ x = s + d
 # Filter Impulse Responses & DTFT
 w = np.linspace(0.0, np.pi, 1024)
 freqs_hz = w * fs / (2.0 * np.pi)
-
-
-def moving_average_ir(N: int) -> np.ndarray:
-    return np.ones(N, dtype=float) / N
-
-
-def windowed_sinc_ir(M: int, cutoff_rad: float) -> np.ndarray:
-    n = np.arange(2 * M + 1, dtype=float)
-    k = n - M
-    h_ideal = np.zeros_like(k)
-    h_ideal[k == 0] = cutoff_rad / np.pi
-    nz = k != 0
-    h_ideal[nz] = np.sin(cutoff_rad * k[nz]) / (np.pi * k[nz])
-    return h_ideal * np.hanning(2 * M + 1)
-
-
-def dtft(h: np.ndarray, omega: np.ndarray) -> np.ndarray:
-    n = np.arange(len(h))[:, None]
-    return np.sum(h[:, None] * np.exp(-1j * n * omega[None, :]), axis=0)
-
-
-def filter_signal(signal: np.ndarray, h: np.ndarray) -> np.ndarray:
-    return np.convolve(signal, h, mode="same")
 
 
 h_ma_init = moving_average_ir(N_ma)
@@ -116,14 +95,14 @@ orders = np.arange(5, 55, 4)
 hold_frames = 6  # Increase this to hold each filter order longer
 base_sweep = list(orders) + list(orders[::-1])
 sweep_orders = [k for k in base_sweep for _ in range(hold_frames)]
-starts = list(range(0, n_samples - win, 10))
+starts = list(range(0, n_samples - win, 2))
 total_frames = max(len(starts), len(sweep_orders))
 
 order_cache = {}
 for k_val in orders:
     k_int = int(k_val)
     h_a = moving_average_ir(k_int)
-    h_s = windowed_sinc_ir(k_int, wc)
+    h_s = windowed_sinc_ir((k_int - 1) // 2, wc)  # 2M+1 = K -> same length as MA
     y_a = filter_signal(x, h_a)
     y_s = filter_signal(x, h_s)
     order_cache[k_int] = (
@@ -150,7 +129,7 @@ def update(frame_idx):
     line_H_sinc.set_data(freqs_hz, H_s)
     line_spec_ma.set_data(fft_freqs, Y_a_mag)
     line_spec_sinc.set_data(fft_freqs, Y_s_mag)
-    order_badge.set_text(f"K={k_cur} | MA N={k_cur}, Sinc 2M+1={2 * k_cur + 1}")
+    order_badge.set_text(f"Length L={k_cur} taps (MA N={k_cur}, Sinc 2M+1={k_cur})")
 
     return line_x, line_y_ma, line_y_sinc, line_H_ma, line_H_sinc, line_spec_ma, line_spec_sinc, order_badge
 

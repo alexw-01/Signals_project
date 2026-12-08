@@ -3,19 +3,13 @@ Audio test for the DTFNS filtering project.
 
 Builds the same noisy test signal as the animation script (440 Hz tone +
 2500 Hz interference + white noise), runs it through the moving-average and
-windowed-sinc filters, and writes each version to a .wav file so we can
+windowed-sinc filters, and writes each version to a .wav file so you can
 listen to the difference. On macOS it also plays them back in order.
 
 Usage:
     python audio_test.py                 # synthetic tone, plays on macOS
     python audio_test.py --no-play       # just write the .wav files
     python audio_test.py --input my.wav  # use a real 16-bit mono/stereo recording as s[n]
-
-1_clean_s.wav: the pure 440 Hz tone, which is our target
-2_noisy_x.wav: the tone with a loud 2500 Hz whine and some hiss
-3_moving_avg_y.wav: the moving-average output
-4_windowed_sinc_y.wav: the windowed-sinc output
-
 """
 
 import argparse
@@ -25,6 +19,8 @@ import sys
 import wave
 
 import numpy as np
+
+from filters import filter_signal, moving_average_ir, windowed_sinc_ir
 
 # ---------------------------------------------------------------- parameters
 FS_DEFAULT = 8000          # Hz (used for the synthetic signal)
@@ -36,22 +32,6 @@ N_MA = 12                  # moving-average length
 M_SINC = 25                # sinc half-length -> 2M+1 = 51 taps
 FADE_S = 0.02              # fade in/out to avoid clicks at the ends
 OUT_DIR = "audio_out"
-
-
-# ---------------------------------------------------------------- filters (same as animation script)
-def moving_average_ir(N):
-    return np.ones(N) / N
-
-
-def windowed_sinc_ir(M, cutoff_rad):
-    k = np.arange(2 * M + 1) - M
-    h = np.where(k == 0, cutoff_rad / np.pi,
-                 np.sin(cutoff_rad * k) / (np.pi * np.where(k == 0, 1, k)))
-    return h * np.hanning(2 * M + 1)
-
-
-def filter_signal(x, h):
-    return np.convolve(x, h, mode="same")
 
 
 # ---------------------------------------------------------------- wav helpers (stdlib only, no scipy needed)
