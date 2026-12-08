@@ -52,7 +52,8 @@ ax_phase.grid(True, alpha=0.3)
 ax_phase.legend(loc="upper right")
 
 # Synchronized Animation (Time Window + Magnitude & Spectra)
-fig_anim, (ax_time, ax_spec) = plt.subplots(2, 1, figsize=(9, 7.5), constrained_layout=True)
+fig_anim, (ax_time, ax_spec) = plt.subplots(2, 1, figsize=(9, 7.5))
+fig_anim.tight_layout()
 
 win = 200
 win_ms = win / fs * 1000.0
@@ -134,5 +135,5 @@ def update(frame_idx):
     return line_x, line_y_ma, line_y_sinc, line_H_ma, line_H_sinc, line_spec_ma, line_spec_sinc, order_badge
 
 
-ani = FuncAnimation(fig_anim, update, frames=total_frames, interval=60, blit=False)
+ani = FuncAnimation(fig_anim, update, frames=total_frames, interval=30, blit=True)
 plt.show()
