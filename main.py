@@ -53,7 +53,7 @@ ax_phase.legend(loc="upper right")
 
 # Synchronized Animation (Time Window + Magnitude & Spectra)
 fig_anim, (ax_time, ax_spec) = plt.subplots(2, 1, figsize=(9, 7.5))
-fig_anim.tight_layout()
+#fig_anim.tight_layout()
 
 win = 200
 win_ms = win / fs * 1000.0
@@ -135,5 +135,20 @@ def update(frame_idx):
     return line_x, line_y_ma, line_y_sinc, line_H_ma, line_H_sinc, line_spec_ma, line_spec_sinc, order_badge
 
 
+# ani = FuncAnimation(fig_anim, update, frames=total_frames, interval=30, blit=True)
+# plt.show()
+
+import argparse
+
+parser = argparse.ArgumentParser()
+parser.add_argument("--save", help="export animation to .gif or .mp4 instead of showing")
+args = parser.parse_args()
+
+fig_anim.tight_layout()
 ani = FuncAnimation(fig_anim, update, frames=total_frames, interval=30, blit=True)
-plt.show()
+
+if args.save:
+    ani.save(args.save, fps=25)
+    print(f"Saved animation to {args.save}")
+else:
+    plt.show()
