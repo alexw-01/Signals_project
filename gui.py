@@ -9,7 +9,7 @@ import matplotlib.pyplot as plt
 from matplotlib.widgets import Button, RadioButtons, Slider
 
 from filters import dtft, filter_signal, moving_average_ir, windowed_sinc_ir
-from Signals_project.noise_scenarios import FC_HZ, FS, M_SINC, N_MA, SCENARIOS, make_signals, snr_db
+from noise_scenarios import FC_HZ, FS, M_SINC, N_MA, SCENARIOS, make_signals, snr_db
 
 scenario_names = list(SCENARIOS.keys())
 current_scenario = scenario_names[0]

@@ -139,6 +139,8 @@ def update(frame_idx):
 # plt.show()
 
 import argparse
+import imageio_ffmpeg
+from matplotlib.animation import FFMpegWriter
 
 parser = argparse.ArgumentParser()
 parser.add_argument("--save", help="export animation to .gif or .mp4 instead of showing")
@@ -147,8 +149,14 @@ args = parser.parse_args()
 fig_anim.tight_layout()
 ani = FuncAnimation(fig_anim, update, frames=total_frames, interval=30, blit=True)
 
+plt.rcParams["animation.ffmpeg_path"] = imageio_ffmpeg.get_ffmpeg_exe()
+
 if args.save:
-    ani.save(args.save, fps=25)
+    if args.save.endswith(".mp4"):
+        writer = FFMpegWriter(fps=25, extra_args=["-vcodec", "libx264", "-pix_fmt", "yuv420p"])
+        ani.save(args.save, writer=writer, dpi=150)
+    else:
+        ani.save(args.save, fps=18, dpi=85)
     print(f"Saved animation to {args.save}")
 else:
     plt.show()
